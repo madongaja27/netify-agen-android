@@ -18,7 +18,12 @@ android {
         versionCode = 1
         versionName = "2.0.14"
 
-        val apiKey = (project.findProperty("NETIFY_API_KEY") as String?) ?: ""
+        val apiKey = ((project.findProperty("NETIFY_API_KEY") as String?) ?: "")
+            .replace("\r", "")
+            .replace("\n", "")
+            .trim()
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
         buildConfigField("String", "NETIFY_API_KEY", "\"$apiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

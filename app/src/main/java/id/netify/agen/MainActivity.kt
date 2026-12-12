@@ -297,13 +297,6 @@ class MainActivity : AppCompatActivity() {
                 if (!hasPermission(Manifest.permission.CAMERA)) {
                     needed.add(Manifest.permission.CAMERA)
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    if (!hasPermission(Manifest.permission.READ_MEDIA_IMAGES)) {
-                        needed.add(Manifest.permission.READ_MEDIA_IMAGES)
-                    }
-                } else if (!hasPermission(Manifest.permission.READ_EXTERNAL_STORAGE)) {
-                    needed.add(Manifest.permission.READ_EXTERNAL_STORAGE)
-                }
 
                 if (needed.isNotEmpty()) {
                     mediaPermissionLauncher.launch(needed.toTypedArray())

@@ -31,12 +31,15 @@ android {
 
     signingConfigs {
         create("release") {
-            val storePath = (project.findProperty("RELEASE_STORE_FILE") as String?) ?: ""
+            val storePath = ((project.findProperty("RELEASE_STORE_FILE") as String?) ?: "").trim()
             if (storePath.isNotBlank()) {
                 storeFile = file(storePath)
-                storePassword = (project.findProperty("RELEASE_STORE_PASSWORD") as String?) ?: ""
-                keyAlias = (project.findProperty("RELEASE_KEY_ALIAS") as String?) ?: ""
-                keyPassword = (project.findProperty("RELEASE_KEY_PASSWORD") as String?) ?: ""
+                storePassword = ((project.findProperty("RELEASE_STORE_PASSWORD") as String?) ?: "")
+                    .replace("\r", "").replace("\n", "").trim()
+                keyAlias = ((project.findProperty("RELEASE_KEY_ALIAS") as String?) ?: "")
+                    .replace("\r", "").replace("\n", "").trim()
+                keyPassword = ((project.findProperty("RELEASE_KEY_PASSWORD") as String?) ?: "")
+                    .replace("\r", "").replace("\n", "").trim()
             }
         }
     }

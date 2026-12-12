@@ -1,4 +1,4 @@
-name: Build Netify Agen APK
+name: Build Netify Agen APK & Play Store AAB
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches: [ main, master ]
 
 jobs:
-  build-apk:
+  build-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,7 +21,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
 
       - name: Prepare Release Keystore
         id: keystore
@@ -38,7 +38,7 @@ jobs:
             echo "store_pass=$KEYSTORE_PASSWORD" >> "$GITHUB_OUTPUT"
             echo "key_alias=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
             echo "key_pass=$KEY_PASSWORD" >> "$GITHUB_OUTPUT"
-            echo "mode=permanent" >> "$GITHUB_OUTPUT"
+            echo "- **Signing Keystore:** Permanen (siap upload ke Google Play Console)" >> "$GITHUB_STEP_SUMMARY"
           else
             TEMP_PASS="netify-agen-release-2026"
             keytool -genkeypair -v \
@@ -47,12 +47,12 @@ jobs:
               -alias netifyagen \
               -storepass "$TEMP_PASS" \
               -keypass "$TEMP_PASS" \
-              -dname "CN=Netify Agen, OU=Agen, O=Netify, L=Cianjur, S=West Java, C=ID"
+              -dname "CN=Netify Agen, OU=Konektiva Labs, O=Konektiva Labs, L=Cianjur, S=West Java, C=ID"
             echo "store_file=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
             echo "store_pass=$TEMP_PASS" >> "$GITHUB_OUTPUT"
             echo "key_alias=netifyagen" >> "$GITHUB_OUTPUT"
             echo "key_pass=$TEMP_PASS" >> "$GITHUB_OUTPUT"
-            echo "mode=temporary" >> "$GITHUB_OUTPUT"
+            echo "- **Signing Keystore:** Sementara (WAJIB pasang secret \`KEYSTORE_BASE64\` permanen sebelum upload \`.aab\` ke Google Play Store)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Prepare Firebase google-services.json (if configured)
@@ -63,24 +63,31 @@ jobs:
             echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
             echo "- **Firebase FCM:** Aktif (\`google-services.json\` terpasang)" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "- **Firebase FCM:** Belum aktif (tambahkan secret \`GOOGLE_SERVICES_JSON_BASE64\` untuk mengaktifkan push real-time)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Firebase FCM:** Belum aktif (tambahkan secret \`GOOGLE_SERVICES_JSON_BASE64\`)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Build Signed Release APK
+      - name: Build Signed Release AAB & APK
         run: |
-          gradle assembleRelease \
+          gradle bundleRelease assembleRelease \
             -PNETIFY_API_KEY="${{ secrets.NETIFY_API_KEY }}" \
             -PRELEASE_STORE_FILE="${{ steps.keystore.outputs.store_file }}" \
             -PRELEASE_STORE_PASSWORD="${{ steps.keystore.outputs.store_pass }}" \
             -PRELEASE_KEY_ALIAS="${{ steps.keystore.outputs.key_alias }}" \
             -PRELEASE_KEY_PASSWORD="${{ steps.keystore.outputs.key_pass }}"
 
-      - name: Rename Release APK
+      - name: Rename Release Outputs
         run: |
-          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/NetifyAgen-v2.0.14-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/NetifyAgen-v2.0.15-release.aab
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/NetifyAgen-v2.0.15-release.apk
 
-      - name: Upload Release APK Artifact
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: NetifyAgen-playstore-aab
+          path: app/build/outputs/bundle/release/NetifyAgen-v2.0.15-release.aab
+
+      - name: Upload Direct-Install APK Artifact
         uses: actions/upload-artifact@v6
         with:
           name: NetifyAgen-release-apk
-          path: app/build/outputs/apk/release/NetifyAgen-v2.0.14-release.apk
+          path: app/build/outputs/apk/release/NetifyAgen-v2.0.15-release.apk

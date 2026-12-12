@@ -9,14 +9,14 @@ if (file("google-services.json").exists()) {
 
 android {
     namespace = "id.netify.agen"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "id.netify.agen"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 1
-        versionName = "2.0.14"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "2.0.15"
 
         val apiKey = ((project.findProperty("NETIFY_API_KEY") as String?) ?: "")
             .replace("\r", "")

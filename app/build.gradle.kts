@@ -12,7 +12,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "id.netify.agen"
+        applicationId = "id.netify.agen.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 2

@@ -5,7 +5,7 @@ Aplikasi Android WebView untuk mengakses SPA `https://agen.netify.id/` dengan du
 ## Cara Build Signed Release APK via GitHub Actions
 
 1. Push folder `netify-agen-android` ke repository GitHub baru (mis. `netify-agen-android`).
-2. Di Firebase Console (bisa di project yang sama `netify-mobile-3d44b`), tambahkan aplikasi Android baru dengan package name **`id.netify.agen`**, lalu unduh `google-services.json`.
+2. Di Firebase Console (bisa di project yang sama `netify-mobile-3d44b`), tambahkan aplikasi Android baru dengan package name **`id.netify.agen.app`**, lalu unduh `google-services.json`.
 3. Tambahkan secret berikut di **Settings → Secrets and variables → Actions**:
    - `GOOGLE_SERVICES_JSON_BASE64`: hasil `base64 -i ~/Downloads/google-services.json`
    - `NETIFY_API_KEY`: API key dari `core/api.js` (cadangan worker notifikasi)
